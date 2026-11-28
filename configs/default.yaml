@@ -1,1 +1,21 @@
-# TODO: Add default project configuration.
+# Single source of truth for the project settings (grows stage by stage).
+
+seed: 42
+
+data:
+  # Folder that contains roi_results.csv and {train,val,test}/class_{0,1}/*.png.
+  # null = search /kaggle/input and /kaggle/working automatically.
+  roi_root: null
+  manifest_name: roi_results.csv
+  splits: [train, val, test]
+
+eda:
+  scan_images: null        # null = read every image header/stats; set e.g. 2000 for a quick run
+  workers: 8
+  scan_downscale: 8        # stats are computed on a 1/8-size copy (fast)
+  # outlier rules (see src/eda.py::find_outliers)
+  min_side_px: 256
+  aspect_range: [0.8, 3.0] # height / width
+  dark_mean: 0.03          # mean intensity (0..1) below this = almost black image
+  max_black_frac: 0.85     # share of near-black pixels above this = mostly background
+  grid_per_class: 8
