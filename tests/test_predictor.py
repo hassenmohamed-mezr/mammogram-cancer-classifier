@@ -130,3 +130,24 @@ def test_full_pipeline_equals_saved_crop_path(tmp_path):
     with torch.no_grad():
         ref = float(P.model(x))
     assert abs(r.logit - ref) < 1e-3
+
+
+def test_gradcam_pad_keeps_shape():
+    net = timm.create_model("convnext_atto", pretrained=False, num_classes=1).eval()
+    x = torch.randn(1, 3, 256, 160)
+    cam0, _ = GC.gradcam(net, x)
+    cam1, _ = GC.gradcam(net, x, pad=64)
+    assert cam1.shape == cam0.shape == (8, 5) and (cam1 >= 0).all()
+
+
+def test_is_crop_matches_the_saved_crop_path_exactly(tmp_path):
+    """is_crop=True must reproduce stage 4 (read PNG crop -> canvas -> net) and must not cut the crop again."""
+    P = Predictor(make_bundle(tmp_path), roi=FakeRoi((50, 80, 300, 400)), device="cpu")   # a ROI that WOULD cut it if it ran
+    a = breast()
+    png = tmp_path / "crop.png"; cv2.imwrite(str(png), a)
+    canvas, g = T.preprocess_image(T.read_gray(str(png)), P.canvas, P.chest_wall)
+    with torch.no_grad():
+        ref = float(P.model(torch.from_numpy(T.to_array(canvas, P.mean, P.std))[None]))
+    r = P.predict(str(png), is_crop=True)
+    assert abs(r.logit - ref) < 1e-5 and r.roi_source == "crop" and r.roi_box == (0, 0, 420, 600)
+    assert abs(P.predict(str(png)).logit - ref) > 1e-4                              # running the ROI step on a crop changes the score

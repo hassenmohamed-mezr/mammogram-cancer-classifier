@@ -81,7 +81,8 @@ class Prediction:
 
 class Predictor:
     def __init__(self, bundle_path, winner_repo=None, yolox_ckpt=None, roi=None, device=None,
-                 decision=None, cam_rel_thr: float = 0.5, display_max_side: int = 1600):
+                 decision=None, cam_rel_thr: float = 0.5, cam_pad: int = 64,
+                 display_max_side: int = 1600):
         self.bundle = load_bundle(bundle_path)
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
         self.model = build_model_from_bundle(self.bundle).to(self.device).eval()
@@ -93,6 +94,7 @@ class Predictor:
             roi = WinnerRoi(winner_repo, yolox_ckpt, device=str(self.device))
         self.roi = roi                  # None -> plain Otsu fallback (weaker: see README)
         self.cam_rel_thr, self.display_max_side = cam_rel_thr, display_max_side
+        self.cam_pad = cam_pad
         self.set_decision(decision or self.bundle["default_decision"])
 
     # -------------------------------------------------------------- decision threshold
@@ -114,12 +116,18 @@ class Predictor:
             a = cv2.cvtColor(a.astype(np.uint8), cv2.COLOR_BGR2GRAY)
         return DicomData(raw=a.astype(np.float32))
 
-    def predict(self, image, decision=None, draw: bool = True) -> Prediction:
+    def predict(self, image, decision=None, draw: bool = True, is_crop: bool = False) -> Prediction:
+        """image: DICOM / PNG path or array holding the FULL mammogram.
+        is_crop=True: the image is ALREADY a breast ROI crop (e.g. a saved training crop): the ROI step is skipped.
+        (Running YOLOX again on a crop would cut it a second time and change the score.)"""
         t = {}
         t0 = time.time()
         data = self._load(image)
         H, W = data.raw.shape
-        crop, info = process(data, self.roi)                          # YOLOX box + window  (original pixels)
+        if is_crop:
+            crop, info = np.clip(data.raw, 0, 255).astype(np.uint8), {"source": "crop", "conf": None, "box": (0, 0, W, H)}
+        else:
+            crop, info = process(data, self.roi)                      # YOLOX box + window  (original pixels)
         t["roi"] = time.time() - t0
 
         crop2 = _resize_long_side(crop, self.roi_max_side)            # what the training PNG crops looked like
@@ -128,7 +136,9 @@ class Predictor:
         x = torch.from_numpy(T.to_array(canvas, self.mean, self.std))[None].to(self.device)
 
         t1 = time.time()
-        cam, logit = gradcam(self.model, x)
+        with torch.no_grad():
+            logit = float(self.model(x).reshape(-1)[0])               # the score: plain forward on the unpadded canvas
+        cam, _ = gradcam(self.model, x, pad=self.cam_pad)             # the map: may use a padded copy (see gradcam.py)
         t["model+cam"] = time.time() - t1
 
         prob = float(apply_platt(logit, self.cal))

@@ -18,9 +18,16 @@ import torch
 import torch.nn.functional as F
 
 
-def gradcam(model, x: torch.Tensor):
-    """x: (1, 3, H, W). Returns (cam (h, w) float32 >= 0, raw logit as float). Runs in fp32."""
+def gradcam(model, x: torch.Tensor, pad: int = 0):
+    """x: (1, 3, H, W). Returns (cam (h, w) float32 >= 0, logit of the tensor that was passed through the net).
+
+    pad > 0: the image is reflect-padded by `pad` pixels on every side before the pass and the padding cells are
+    cut from the map afterwards. Convolutions treat the image border differently (zero padding), which makes the
+    map light up along the borders; with the padding those artefacts fall outside the part we keep.
+    The score itself must come from a normal forward pass on the unpadded image (the Predictor does that)."""
     model.eval()
+    if pad:
+        x = F.pad(x, (pad, pad, pad, pad), mode="reflect")
     x = x.clone().requires_grad_(True)
     with torch.enable_grad():
         feats = model.forward_features(x)
@@ -28,6 +35,11 @@ def gradcam(model, x: torch.Tensor):
         grad = torch.autograd.grad(logit, feats)[0]
     w = grad.mean(dim=(2, 3), keepdim=True)
     cam = F.relu((w * feats).sum(dim=1))[0]
+    if pad:
+        stride = round(x.shape[2] / cam.shape[0])
+        c = pad // stride
+        if c > 0:
+            cam = cam[c:-c, c:-c]
     return cam.detach().float().cpu().numpy(), float(logit.detach())
 
 
