@@ -47,7 +47,7 @@ loader:
   batch_size: 8            # micro-batch per step (1024x640 images, ConvNeXt-Tiny, one 16 GB T4)
   eval_batch_size: 16
   workers: 4
-  balance: none            # none | sampler. With `sampler` the loss pos_weight is turned off automatically.
+  balance: sampler            # none | sampler. With `sampler` the loss pos_weight is turned off automatically.
 
 model:
   name: convnext_tiny      # timm name; try convnext_small if tiny under-fits
@@ -64,8 +64,8 @@ train:
   accum_steps: 2           # effective batch = loader.batch_size x accum_steps = 16
   grad_clip: 1.0
   amp: true                # mixed precision (fp16)
-  loss_balance: pos_weight # pos_weight | none   (neg/pos of the train split, ~5.05)
-  select_metric: prauc_w   # best epoch = highest of: prauc_w | auc_w | prauc | auc  (on val)
+  loss_balance: none # pos_weight | none   (neg/pos of the train split, ~5.05)
+  select_metric: auc_w   # best epoch = highest of: prauc_w | auc_w | prauc | auc  (on val)
   patience: 5              # early stopping: epochs without improvement
   log_every: 50            # optimiser steps
   out_dir: null            # null = /kaggle/working/runs or ./runs
