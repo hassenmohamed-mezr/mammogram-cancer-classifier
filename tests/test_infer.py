@@ -27,6 +27,28 @@ def test_schema_and_json(P):
     assert P.cam_pad == 0
 
 
+def test_yolo_source_is_exposed_as_yolox():
+    class Result:
+        def to_dict(self):
+            return {"roi_source": "yolo"}
+
+    class FakePredictor:
+        default_decision = "balanced"
+        bundle = {"default_decision": "balanced", "thresholds": {"balanced": {"threshold": 0.5}}}
+
+        def set_decision(self, decision):
+            pass
+
+        def _load(self, source):
+            return source
+
+        def predict(self, data, draw=False):
+            return Result()
+
+    result = predict_mammogram(tp.breast(), predictor=FakePredictor())
+    assert result["roi_source"] == "yolox"
+
+
 def test_decision_switch_and_default_returns(P):
     img = tp.breast()
     assert predict_mammogram(img, decision="high_sensitivity", predictor=P)["threshold_name"] == "high_sensitivity"

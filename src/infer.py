@@ -128,6 +128,8 @@ def predict_mammogram(image, decision=None, return_images: bool = False, predict
             data = P._load(src)
             r = P.predict(data, draw=return_images)
             out = r.to_dict()
+            if out.get("roi_source") == "yolo":
+                out["roi_source"] = "yolox"
             if return_images:
                 out["image_with_box_png_b64"] = _b64_png(r.image_with_box)
                 out["preview_jpeg_b64"] = _b64_jpeg(display_image(data))
