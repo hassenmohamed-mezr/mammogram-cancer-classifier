@@ -1,0 +1,321 @@
+{
+  "integrity": {
+    "ok": true,
+    "issues": [],
+    "n_images": 11938,
+    "n_patients": 2586,
+    "leaked_patients": [],
+    "missing_files": []
+  },
+  "splits": {
+    "train": {
+      "images": 4878,
+      "patients": 1064,
+      "positives": 805,
+      "negatives": 4073,
+      "pos_rate": 0.1650266503,
+      "pos_rate_weighted": 0.1650266503
+    },
+    "val": {
+      "images": 3537,
+      "patients": 763,
+      "positives": 177,
+      "negatives": 3360,
+      "pos_rate": 0.0500424088,
+      "pos_rate_weighted": 0.0214298607
+    },
+    "test": {
+      "images": 3523,
+      "patients": 759,
+      "positives": 176,
+      "negatives": 3347,
+      "pos_rate": 0.0499574227,
+      "pos_rate_weighted": 0.0212263181
+    }
+  },
+  "intensity": {
+    "mean": 0.2275,
+    "std": 0.178,
+    "n_images": 11938
+  },
+  "outliers": {
+    "odd_aspect": 126,
+    "too_dark": 79,
+    "mostly_background": 79,
+    "roi_fallback": 23
+  },
+  "exclude_flags": [],
+  "n_used": 11938,
+  "breakdowns": {
+    "view": {
+      "AT": {
+        "train": 3,
+        "val": 1,
+        "test": 1,
+        "total": 5,
+        "positives": 2,
+        "pos_rate": 0.4
+      },
+      "CC": {
+        "train": 2379,
+        "val": 1734,
+        "test": 1730,
+        "total": 5843,
+        "positives": 566,
+        "pos_rate": 0.0969
+      },
+      "LM": {
+        "train": 1,
+        "val": 2,
+        "test": 1,
+        "total": 4,
+        "positives": 0,
+        "pos_rate": 0.0
+      },
+      "LMO": {
+        "train": 0,
+        "val": 1,
+        "test": 0,
+        "total": 1,
+        "positives": 0,
+        "pos_rate": 0.0
+      },
+      "ML": {
+        "train": 1,
+        "val": 0,
+        "test": 0,
+        "total": 1,
+        "positives": 0,
+        "pos_rate": 0.0
+      },
+      "MLO": {
+        "train": 2494,
+        "val": 1799,
+        "test": 1791,
+        "total": 6084,
+        "positives": 590,
+        "pos_rate": 0.097
+      }
+    },
+    "laterality": {
+      "L": {
+        "train": 2420,
+        "val": 1758,
+        "test": 1750,
+        "total": 5928,
+        "positives": 588,
+        "pos_rate": 0.0992
+      },
+      "R": {
+        "train": 2458,
+        "val": 1779,
+        "test": 1773,
+        "total": 6010,
+        "positives": 570,
+        "pos_rate": 0.0948
+      }
+    },
+    "density": {
+      "A": {
+        "train": 214,
+        "val": 196,
+        "test": 253,
+        "total": 663,
+        "positives": 53,
+        "pos_rate": 0.0799
+      },
+      "B": {
+        "train": 1120,
+        "val": 847,
+        "test": 972,
+        "total": 2939,
+        "positives": 309,
+        "pos_rate": 0.1051
+      },
+      "C": {
+        "train": 1159,
+        "val": 753,
+        "test": 671,
+        "total": 2583,
+        "positives": 277,
+        "pos_rate": 0.1072
+      },
+      "D": {
+        "train": 130,
+        "val": 128,
+        "test": 56,
+        "total": 314,
+        "positives": 25,
+        "pos_rate": 0.0796
+      },
+      "NA": {
+        "train": 2255,
+        "val": 1613,
+        "test": 1571,
+        "total": 5439,
+        "positives": 494,
+        "pos_rate": 0.0908
+      }
+    },
+    "site_id": {
+      "1": {
+        "train": 2623,
+        "val": 1930,
+        "test": 1952,
+        "total": 6505,
+        "positives": 664,
+        "pos_rate": 0.1021
+      },
+      "2": {
+        "train": 2255,
+        "val": 1607,
+        "test": 1571,
+        "total": 5433,
+        "positives": 494,
+        "pos_rate": 0.0909
+      }
+    },
+    "machine_id": {
+      "170": {
+        "train": 86,
+        "val": 62,
+        "test": 77,
+        "total": 225,
+        "positives": 23,
+        "pos_rate": 0.1022
+      },
+      "190": {
+        "train": 19,
+        "val": 11,
+        "test": 21,
+        "total": 51,
+        "positives": 5,
+        "pos_rate": 0.098
+      },
+      "21": {
+        "train": 764,
+        "val": 505,
+        "test": 508,
+        "total": 1777,
+        "positives": 154,
+        "pos_rate": 0.0867
+      },
+      "210": {
+        "train": 58,
+        "val": 41,
+        "test": 67,
+        "total": 166,
+        "positives": 0,
+        "pos_rate": 0.0
+      },
+      "216": {
+        "train": 86,
+        "val": 122,
+        "test": 126,
+        "total": 334,
+        "positives": 8,
+        "pos_rate": 0.024
+      },
+      "29": {
+        "train": 738,
+        "val": 555,
+        "test": 550,
+        "total": 1843,
+        "positives": 161,
+        "pos_rate": 0.0874
+      },
+      "48": {
+        "train": 753,
+        "val": 547,
+        "test": 513,
+        "total": 1813,
+        "positives": 179,
+        "pos_rate": 0.0987
+      },
+      "49": {
+        "train": 2239,
+        "val": 1592,
+        "test": 1514,
+        "total": 5345,
+        "positives": 614,
+        "pos_rate": 0.1149
+      },
+      "93": {
+        "train": 135,
+        "val": 102,
+        "test": 147,
+        "total": 384,
+        "positives": 14,
+        "pos_rate": 0.0365
+      }
+    },
+    "source": {
+      "full": {
+        "train": 0,
+        "val": 1,
+        "test": 0,
+        "total": 1,
+        "positives": 0,
+        "pos_rate": 0.0
+      },
+      "otsu": {
+        "train": 9,
+        "val": 2,
+        "test": 11,
+        "total": 22,
+        "positives": 1,
+        "pos_rate": 0.0455
+      },
+      "yolo": {
+        "train": 4869,
+        "val": 3534,
+        "test": 3512,
+        "total": 11915,
+        "positives": 1157,
+        "pos_rate": 0.0971
+      }
+    },
+    "age": {
+      "[0, 40)": {
+        "train": 40,
+        "val": 23,
+        "test": 32,
+        "total": 95,
+        "positives": 5,
+        "pos_rate": 0.0526
+      },
+      "[40, 50)": {
+        "train": 703,
+        "val": 618,
+        "test": 634,
+        "total": 1955,
+        "positives": 90,
+        "pos_rate": 0.046
+      },
+      "[50, 60)": {
+        "train": 1523,
+        "val": 1253,
+        "test": 1110,
+        "total": 3886,
+        "positives": 281,
+        "pos_rate": 0.0723
+      },
+      "[60, 70)": {
+        "train": 1671,
+        "val": 1091,
+        "test": 1147,
+        "total": 3909,
+        "positives": 418,
+        "pos_rate": 0.1069
+      },
+      "[70, 120)": {
+        "train": 941,
+        "val": 552,
+        "test": 600,
+        "total": 2093,
+        "positives": 364,
+        "pos_rate": 0.1739
+      }
+    }
+  }
+}

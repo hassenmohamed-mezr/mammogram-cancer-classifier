@@ -8,6 +8,13 @@ data:
   roi_root: null
   manifest_name: roi_results.csv
   splits: [train, val, test]
+  # manifest.csv written by stage 1. null = search /kaggle/working/eda, ./eda_out, /kaggle/input.
+  manifest: null
+  # Images carrying any of these stage-1 flags are dropped when the dataset is loaded
+  # (the 80 completely black images).
+  drop_flags: [too_dark, mostly_background]
+  # Where the preprocessed arrays are written. null = /kaggle/working/cache or ./cache.
+  cache_dir: null
 
 eda:
   scan_images: null        # null = read every image header/stats; set e.g. 2000 for a quick run
@@ -19,3 +26,24 @@ eda:
   dark_mean: 0.03          # mean intensity (0..1) below this = almost black image
   max_black_frac: 0.85     # share of near-black pixels above this = mostly background
   grid_per_class: 8
+
+preprocess:
+  canvas: [1024, 640]      # height, width. Use [768, 480] for quick experiments (own cache folder).
+  chest_wall: left         # orientation every image is brought to (decided from the pixels)
+  mean: [0.485, 0.456, 0.406]   # ImageNet stats (pretrained ConvNeXt); the gray channel is replicated x3
+  std: [0.229, 0.224, 0.225]
+  cache_workers: 8
+
+augment:                   # training split only; there is NO horizontal flip (orientation is normalised)
+  p: 0.8
+  rotate_deg: 8
+  scale: [0.92, 1.08]
+  shift: 0.04              # fraction of width/height
+  brightness: 0.12
+  contrast: 0.15
+  gamma: [0.85, 1.15]
+
+loader:
+  batch_size: 16
+  workers: 4
+  balance: none            # none | sampler   (pos_weight is available either way, stage 3 decides)
