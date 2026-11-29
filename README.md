@@ -6,6 +6,29 @@ An experimental binary classifier that maps a mammogram image to a 0/1 predictio
 
 Breast ROI crop -> ConvNeXt classifier -> probability -> threshold -> 0/1 label.
 
+## Inference API and web UI
+
+The app entry point is `src.infer.predict_mammogram`; the FastAPI service and
+same-origin web UI are in `api/mammo_api.py` and `web/index.html`.
+
+1. Build `himdal_mammo_bundle.pt` with `notebooks/05_package_and_predict.ipynb`
+   and place it in `weights/`.
+2. Install dependencies with `pip install -r requirements.txt`.
+3. For YOLOX ROI detection, set `HIMDAL_WINNER` to a local clone of the
+   credited solution and `HIMDAL_YOLOX` to its checkpoint. Without these, the
+   app uses the less reliable Otsu fallback.
+4. Start the local service with `uvicorn api.mammo_api:app`. Open
+   `http://127.0.0.1:8000`. The CLI is available with
+   `python -m src.predict_cli IMAGE --decision balanced`.
+
+The browser UI stores session details and message history in local storage.
+Use synthetic data only until suitable privacy and security controls are in
+place. The clinical-risk form uses demo values, not a validated risk model.
+
+Grad-CAM boxes show model attention, not verified lesion locations. Evaluation
+metrics below refer to the training/evaluation run noted, not clinical
+performance.
+
 ## Packaging and prediction
 
 The stage-5/6 inference code is in `src/bundle.py`, `src/predictor.py`,
@@ -24,8 +47,10 @@ The two-phase ConvNeXt-Tiny run selected **phase 2**. On the validation split,
 its best weighted ROC-AUC was **0.7856** at epoch 2 (weighted PR-AUC: **0.1727**).
 The phase-1 baseline reached weighted ROC-AUC **0.7687** at epoch 5 (weighted
 PR-AUC: **0.1212**). Validation contained 3,505 images, including 174 positive
-cases. These are validation metrics; the held-out test split has not been
-evaluated, and the model is not validated for clinical use.
+cases. A prior stage-4 evaluation reported test weighted ROC-AUC **0.7738**
+and balanced-threshold PPV **0.051**; those results have not been verified on
+the selected phase-2 checkpoint. No result here establishes clinical
+performance.
 
 - Selected checkpoint: `weights/best.pt`
 - Phase-1 comparison checkpoint: `weights/phase1_best.pt`

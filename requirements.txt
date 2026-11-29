@@ -8,3 +8,13 @@ scikit-learn
 pyyaml
 pydicom
 tqdm
+scipy
+# Inference API and local web UI
+fastapi
+uvicorn
+python-multipart
+httpx
+# External YOLOX ROI detector
+loguru
+thop
+pycocotools

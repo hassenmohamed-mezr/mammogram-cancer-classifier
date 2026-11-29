@@ -38,3 +38,6 @@ weights/*.ckpt
 
 # Notebooks
 .ipynb_checkpoints/
+
+# External model files
+external/

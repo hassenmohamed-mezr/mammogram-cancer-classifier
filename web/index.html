@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HIMDAL</title>
+<style>
+:root{--navy:#101D30;--fjord:#183D50;--teal:#39C6BC;--gold:#D8B86A;--text:#E8EEF2;--muted:#8DA2B3;--line:rgba(255,255,255,.09);--card:#142638;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--navy);color:var(--text);font:15px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.shell{height:100%;display:flex}
+.side{width:264px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;background:rgba(0,0,0,.14)}
+.side-h{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 10px;color:var(--muted);font-size:13px}
+#list{flex:1;overflow-y:auto;padding:0 8px 12px}
+.it{display:flex;align-items:center;border-radius:10px;margin-bottom:2px}
+.it:hover,.it.on{background:var(--card)}
+.it.on{box-shadow:inset 3px 0 var(--teal)}
+.it .pick{flex:1;min-width:0;text-align:left;background:none;border:0;padding:9px 10px}
+.it b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it small{color:var(--muted)}
+.it .del{background:none;border:0;color:var(--muted);padding:6px 10px;font-size:13px}
+.it .del:hover{color:var(--gold)}
+.none{color:var(--muted);font-size:13px;padding:8px 10px}
+.app{flex:1;min-width:0;height:100%;display:flex;flex-direction:column}
+main>*,footer>*{max-width:780px;margin-left:auto;margin-right:auto}
+.who{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu{display:none}
+dialog input{display:block;width:100%;margin-top:4px;padding:8px;background:var(--navy);border:1px solid var(--line);border-radius:8px}
+@media(max-width:760px){.side{position:fixed;z-index:5;top:0;bottom:0;left:0;transform:translateX(-100%);transition:transform .2s;background:var(--navy);padding-top:env(safe-area-inset-top,0px)}.side.open{transform:none}.menu{display:grid}}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.14em}
+.brand svg{width:26px;height:26px}
+.ghost{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--muted)}
+.ghost:hover{color:var(--text);border-color:var(--teal)}
+main{flex:1;overflow-y:auto;padding:24px 20px}
+.empty{text-align:center;margin-top:8vh}
+.empty svg{width:56px;height:56px}
+.empty h1{font-size:26px;font-weight:600;margin:14px 0 4px}
+.empty p{color:var(--muted);margin:0 0 28px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin:0 auto}
+.act{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:left}
+.act:hover{border-color:var(--teal)}
+.act b{display:block;margin-bottom:2px}
+.act span{color:var(--muted);font-size:13px}
+.msg{display:flex;margin-bottom:18px}
+.msg.user{justify-content:flex-end}
+.bubble{max-width:88%;padding:10px 14px;border-radius:14px}
+.user .bubble{background:var(--fjord)}
+.ai .bubble{background:none;padding-left:0}
+.ai .bubble>*:first-child{margin-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:10px;padding:14px 16px;margin-top:8px;min-width:min(420px,80vw)}
+.card.img{border-left-color:var(--gold)}
+.card h3{margin:0 0 8px;font-size:14px;font-weight:600}
+.big{font-size:32px;font-weight:600;color:var(--teal)}
+.card.img .big{color:var(--gold)}
+.row{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;padding:3px 0;border-top:1px solid var(--line)}
+.row:first-of-type{margin-top:8px}
+.note{color:var(--muted);font-size:13px;margin:8px 0 0}
+.ok{color:var(--teal)}
+.mam{position:relative;margin-top:10px;border-radius:8px;overflow:hidden;background:#000}
+.mam img{display:block;width:100%;max-height:300px;object-fit:contain}
+.mam .roi{position:absolute;left:48%;top:30%;width:22%;height:26%;border:2px solid var(--gold);border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+.dots span{display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:var(--teal);animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.25}40%{opacity:1}}
+footer{padding:10px 20px 14px}
+.preview{display:none;align-items:center;gap:10px;margin-bottom:8px;color:var(--muted);font-size:13px}
+.preview img{width:44px;height:44px;object-fit:cover;border-radius:6px}
+.preview button{background:none;border:0;color:var(--muted);font-size:18px}
+.composer{display:flex;align-items:flex-end;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+.composer:focus-within{border-color:var(--teal)}
+.composer textarea{flex:1;background:none;border:0;resize:none;outline:0;max-height:120px;padding:6px 4px}
+.icon{background:none;border:0;border-radius:8px;width:36px;height:36px;color:var(--muted);display:grid;place-items:center}
+.icon:hover{color:var(--teal)}
+.send{background:var(--teal);color:var(--navy);border:0;border-radius:10px;width:36px;height:36px;font-weight:700}
+.disc{color:var(--muted);font-size:11.5px;text-align:center;margin:10px 0 0;line-height:1.4}
+dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(440px,92vw)}
+dialog::backdrop{background:rgba(5,10,18,.7)}
+dialog h2{margin:0 0 14px;font-size:18px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:12px}
+select{display:block;width:100%;margin-top:4px;padding:8px;background:var(--navy);border:1px solid var(--line);border-radius:8px}
+.btns{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.primary{background:var(--teal);color:var(--navy);border:0;border-radius:8px;padding:8px 16px;font-weight:600}
+@media(max-width:520px){.actions{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.dots span{animation:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side" id="side"><div class="side-h"><span>Sessions</span><button class="ghost" id="newS">+ New</button></div><div id="list"></div></aside>
+<div class="app">
+  <header>
+    <button class="icon menu" id="menu" aria-label="Sessions">☰</button>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none" stroke="#39C6BC" stroke-width="2" aria-hidden="true"><path d="M2 16C6 9 11 6 16 6s10 3 14 10c-4 7-9 10-14 10S6 23 2 16Z"/><circle cx="16" cy="16" r="4.5" stroke="#D8B86A"/></svg>
+      HIMDAL
+    </div>
+    <span class="who" id="who">No patient selected</span>
+  </header>
+
+  <main id="chat" aria-live="polite">
+    <div class="empty" id="empty">
+      <svg viewBox="0 0 32 32" fill="none" stroke="#39C6BC" stroke-width="1.5" aria-hidden="true"><path d="M2 16C6 9 11 6 16 6s10 3 14 10c-4 7-9 10-14 10S6 23 2 16Z"/><circle cx="16" cy="16" r="4.5" stroke="#D8B86A"/></svg>
+      <h1>Watch early. Act with evidence.</h1>
+      <p>Start with clinical data or a mammography image.</p>
+      <div class="actions">
+        <button class="act" id="a-clin"><b>Clinical data</b><span>Estimate one-year risk</span></button>
+        <button class="act" id="a-img"><b>Mammography image</b><span>Check for suspicious regions</span></button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="preview" id="preview"><img id="pimg" alt="Mammography preview"><span id="pname"></span><button id="pclear" aria-label="Remove image">×</button></div>
+    <div class="composer">
+      <button class="icon" id="attach" aria-label="Upload mammography image" title="Upload mammography image">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.5 12.5 21a5 5 0 0 1-7-7L14 5.5a3.4 3.4 0 0 1 5 5L10.5 19a1.8 1.8 0 0 1-2.5-2.5L15.5 9"/></svg>
+      </button>
+      <button class="icon" id="form" aria-label="Enter clinical data" title="Enter clinical data">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>
+      </button>
+      <textarea id="input" rows="1" placeholder="Message HIMDAL"></textarea>
+      <button class="send" id="send" aria-label="Send">↑</button>
+      <input type="file" id="file" accept="image/*,.dcm,.dicom,application/dicom" hidden>
+    </div>
+    <p class="disc">HIMDAL is an AI-assisted clinical decision-support system. Its outputs are intended to provide supporting evidence and must not be considered a definitive diagnosis. Final clinical decisions remain the responsibility of the physician.</p>
+  </footer>
+</div></div>
+
+<dialog id="pdlg">
+  <form method="dialog" id="pform">
+    <h2>Patient</h2>
+    <label>Full name<input name="name" required autocomplete="off"></label>
+    <label>Phone number<input name="phone" type="tel" required pattern="[+0-9 \-]{7,20}" title="Digits only, with an optional + or spaces"></label>
+    <p class="note">The phone number identifies the patient. Sessions are saved on this device only.</p>
+    <div class="btns"><button type="button" class="ghost" id="pcancel">Cancel</button><button class="primary">Start session</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg">
+  <form method="dialog" id="cform">
+    <h2>Clinical data</h2>
+    <label>Age group<select name="age"><option>35–39</option><option>40–44</option><option selected>45–49</option><option>50–54</option><option>55–59</option><option>60–64</option><option>65–69</option><option>70+</option></select></label>
+    <label>Breast density (BI-RADS)<select name="density"><option value="1">1 – Almost entirely fatty</option><option value="2">2 – Scattered density</option><option value="3" selected>3 – Heterogeneously dense</option><option value="4">4 – Extremely dense</option></select></label>
+    <label>First-degree relative with breast cancer<select name="family"><option value="0">No</option><option value="1">Yes</option></select></label>
+    <label>Previous breast biopsy<select name="biopsy"><option value="0">No</option><option value="1">Yes</option></select></label>
+    <label>Menopausal status<select name="meno"><option>Pre- or peri-menopausal</option><option>Post-menopausal</option></select></label>
+    <div class="btns"><button type="button" class="ghost" id="cancel">Cancel</button><button class="primary" value="go">Analyze</button></div>
+  </form>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const chat=$('chat'),input=$('input');
+let image=null;
+
+function add(role,html,rec=true){
+  $('empty').hidden=true;
+  if(rec)log(role,html);
+  const m=document.createElement('div');m.className='msg '+role;
+  m.innerHTML='<div class="bubble">'+html+'</div>';
+  chat.appendChild(m);chat.scrollTop=chat.scrollHeight;return m;
+}
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function think(fn){
+  const m=add('ai','<span class="dots"><span></span><span></span><span></span></span>',false),s=cur;
+  setTimeout(()=>{const h=fn();m.querySelector('.bubble').innerHTML=h;chat.scrollTop=chat.scrollHeight;log('ai',h,s)},1100);
+}
+
+function send(){
+  const t=input.value.trim();
+  if(!t&&!image)return;
+  if(!cur){ask(send);return}
+  let h='';
+  if(image)h+='<img src="'+image.url+'" alt="" style="width:120px;border-radius:8px;display:block;margin-bottom:6px">';
+  if(t)h+=esc(t);
+  add('user',h);
+  input.value='';input.style.height='auto';
+  if(image){const img=image;clearImage();analyzeMammo(img)}
+  else if(/risk|clinical|history|density|family/i.test(t)){think(()=>'I need a few clinical details to estimate the one-year risk. Use the form to enter them.');setTimeout(()=>$('dlg').showModal(),1300)}
+  else if(/mammo|image|scan|roi/i.test(t)){think(()=>'Upload a single mammography image with the attach button and I’ll analyze it.')}
+  else think(()=>'I can estimate one-year risk from clinical data, or analyze a mammography image. Which one do you want to start with?');
+}
+
+function riskResult(d){
+  let r=0.4+ (+d.density)*0.25 + (+d.family)*0.5 + (+d.biopsy)*0.3 + (d.age==='70+'?0.3:0.1);
+  r=Math.min(r,9.9).toFixed(1);
+  return '<div class="card"><h3>Clinical analysis</h3><div class="big">'+r+'%</div><div>Estimated one-year risk</div>'
+   +'<div class="row"><span>Age group</span><span>'+d.age+'</span></div>'
+   +'<div class="row"><span>Breast density</span><span>BI-RADS '+d.density+'</span></div>'
+   +'<div class="row"><span>Family history</span><span>'+(d.family==='1'?'Yes':'No')+'</span></div>'
+   +'<div class="row"><span>Previous biopsy</span><span>'+(d.biopsy==='1'?'Yes':'No')+'</span></div>'
+   +'<div class="row"><span>Tool status</span><span class="ok">Completed</span></div>'
+   +'<p class="note">Model-generated estimate, not a clinical diagnosis. Demo values until the model is connected.</p></div>';
+}
+const API='';  // same origin when served by uvicorn; set e.g. 'http://127.0.0.1:8000' if the page is opened from elsewhere
+async function analyzeMammo(img){
+  const m=add('ai','<span class="dots"><span></span><span></span><span></span></span>',false),s=cur;
+  let h;
+  try{
+    const fd=new FormData();fd.append('file',img.file,img.name);
+    const r=await fetch(API+'/api/mammo/analyze',{method:'POST',body:fd});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.detail||('HTTP '+r.status));
+    h=mammoResult(j);
+  }catch(e){h='<div class="card img"><h3>Mammography analysis</h3><div class="row"><span>Tool status</span><span style="color:#e57373">Failed</span></div><p class="note">'+esc(String(e.message||e))+'</p></div>'}
+  m.querySelector('.bubble').innerHTML=h;chat.scrollTop=chat.scrollHeight;log('ai',h,s);
+}
+function mammoResult(j){
+  const b=j.box_normalized,pos=j.decision;
+  const box=b?'<div class="roi" title="Model attention region (illustrative)" style="left:'+(b[0]*100)+'%;top:'+(b[1]*100)+'%;width:'+((b[2]-b[0])*100)+'%;height:'+((b[3]-b[1])*100)+'%"></div>':'';
+  return '<div class="card img"><h3>Mammography analysis</h3><div class="big">'+j.probability.toFixed(3)+'</div><div>Calibrated model score (0–1)</div>'
+   +'<div class="mam" style="display:inline-block;max-width:100%"><img src="'+j.preview+'" alt="Mammogram" style="max-height:300px;width:auto;max-width:100%">'+box+'</div>'
+   +'<div class="row"><span>Decision threshold ('+j.threshold_name+')</span><span>'+j.threshold.toFixed(4)+'</span></div>'
+   +'<div class="row"><span>Result</span><span class="'+(pos?'':'ok')+'" style="'+(pos?'color:var(--gold)':'')+'">'+(pos?'Above threshold – review':'Below threshold')+'</span></div>'
+   +'<div class="row"><span>Highlighted region</span><span>Model attention (illustrative)</span></div>'
+   +'<div class="row"><span>Tool status</span><span class="ok">Completed</span></div>'
+   +'<p class="note">'+esc(j.disclaimer)+' It is separate from the clinical risk estimate.</p></div>';
+}
+
+function clearImage(){image=null;$('preview').style.display='none';$('file').value=''}
+const need=fn=>()=>cur?fn():ask(fn);
+$('attach').onclick=$('a-img').onclick=need(()=>$('file').click());
+$('file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const dcm=/\.(dcm|dicom)$/i.test(f.name);
+  if(!dcm&&!f.type.startsWith('image/')){add('ai','Unsupported file. Upload a mammogram as DICOM (.dcm), PNG or JPG.');return}
+  (dcm?Promise.resolve(''):shrink(f)).then(u=>{image={url:u,name:f.name,file:f};$('pimg').src=u||'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';$('pname').textContent=f.name;$('preview').style.display='flex'});
+};
+$('pclear').onclick=clearImage;
+$('form').onclick=$('a-clin').onclick=need(()=>$('dlg').showModal());
+$('cancel').onclick=()=>$('dlg').close();
+$('cform').addEventListener('submit',()=>{
+  const d=Object.fromEntries(new FormData($('cform')));
+  add('user','Clinical data submitted');
+  think(()=>riskResult(d));
+});
+$('send').onclick=send;
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+input.addEventListener('input',()=>{input.style.height='auto';input.style.height=input.scrollHeight+'px'});
+const KEY='himdal.sessions';let sessions=[],cur=null,pending=null;
+try{sessions=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(sessions))}catch(e){}}
+function log(role,html,s=cur){if(!s)return;s.messages.push({role,html});s.updated=Date.now();save();renderList()}
+function ask(fn){pending=fn||null;$('pform').reset();$('pdlg').showModal()}
+function shrink(f){return new Promise(r=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,520/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.7))};i.src=u})}
+function openS(s){cur=s;chat.querySelectorAll('.msg').forEach(m=>m.remove());$('empty').hidden=!!s.messages.length;s.messages.forEach(m=>add(m.role,m.html,false));$('who').textContent=s.name+' · '+s.phone;if(!pending)clearImage();renderList();$('side').classList.remove('open')}
+function closeCur(){cur=null;chat.querySelectorAll('.msg').forEach(m=>m.remove());$('empty').hidden=false;$('who').textContent='No patient selected'}
+function renderList(){
+  const L=$('list');
+  if(!sessions.length){L.innerHTML='<p class="none">No sessions yet. Start one with a patient’s name and phone number.</p>';return}
+  L.innerHTML='';
+  [...sessions].sort((a,b)=>b.updated-a.updated).forEach(s=>{
+    const d=document.createElement('div');d.className='it'+(s===cur?' on':'');
+    d.innerHTML='<button class="pick"><b>'+esc(s.name)+'</b><small>'+esc(s.phone)+' · '+new Date(s.updated).toLocaleDateString()+'</small></button><button class="del" aria-label="Delete session">×</button>';
+    d.firstChild.onclick=()=>openS(s);
+    const x=d.lastChild;
+    x.onclick=()=>{if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Delete?';setTimeout(()=>{x.dataset.sure='';x.textContent='×'},3000);return}
+      sessions=sessions.filter(v=>v!==s);save();if(s===cur)closeCur();renderList()};
+    L.appendChild(d)});
+}
+$('pform').addEventListener('submit',()=>{
+  const f=Object.fromEntries(new FormData($('pform'))),id=f.phone.replace(/[^\d+]/g,'');
+  let s=sessions.find(v=>v.id===id);
+  if(!s){s={id,name:f.name.trim(),phone:f.phone.trim(),updated:Date.now(),messages:[]};sessions.push(s);save()}
+  const p=pending;openS(s);pending=null;if(p)setTimeout(p,0);
+});
+$('newS').onclick=()=>ask(null);
+$('pcancel').onclick=()=>{pending=null;$('pdlg').close()};
+$('menu').onclick=()=>$('side').classList.toggle('open');
+renderList();
+</script>
+</body>
+</html>

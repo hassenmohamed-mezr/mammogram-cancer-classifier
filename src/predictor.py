@@ -81,7 +81,7 @@ class Prediction:
 
 class Predictor:
     def __init__(self, bundle_path, winner_repo=None, yolox_ckpt=None, roi=None, device=None,
-                 decision=None, cam_rel_thr: float = 0.5, cam_pad: int = 64,
+                 decision=None, cam_rel_thr: float = 0.5, cam_pad: int = 0,
                  display_max_side: int = 1600):
         self.bundle = load_bundle(bundle_path)
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
