@@ -185,13 +185,14 @@ def make_datasets(df, caches, aug=None, mean=T.IMAGENET_MEAN, std=T.IMAGENET_STD
     return sets
 
 
-def make_loaders(datasets: dict, batch_size=16, workers=4, balance="none", seed=42) -> dict:
+def make_loaders(datasets: dict, batch_size=16, workers=4, balance="none", seed=42, eval_batch_size=None) -> dict:
     """DataLoaders. balance='sampler' draws train images with class-balanced probability;
     'none' just shuffles (use pos_weight() in the loss instead). val/test are never shuffled."""
     if torch is None:
         raise ImportError("torch is required for make_loaders")
     kw = dict(batch_size=batch_size, num_workers=workers, pin_memory=torch.cuda.is_available(),
               persistent_workers=workers > 0)
+    ekw = {**kw, "batch_size": eval_batch_size or batch_size}      # no gradients in eval -> bigger batches fit
     loaders = {}
     for split, ds in datasets.items():
         if split == "train":
@@ -204,5 +205,5 @@ def make_loaders(datasets: dict, batch_size=16, workers=4, balance="none", seed=
             else:
                 loaders[split] = DataLoader(ds, shuffle=True, drop_last=True, **kw)
         else:
-            loaders[split] = DataLoader(ds, shuffle=False, **kw)
+            loaders[split] = DataLoader(ds, shuffle=False, **ekw)
     return loaders
