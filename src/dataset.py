@@ -122,6 +122,7 @@ def build_cache(df: pd.DataFrame, canvas=T.CANVAS, chest_wall="left", cache_dir=
                     print(f"{split}: cache OK ({len(d)} images)")
                 out[split] = (arr, meta)
                 continue
+            arr._mmap.close()
         if verbose:
             print(f"{split}: building cache for {len(d)} images ...")
         arr = np.lib.format.open_memmap(npy, mode="w+", dtype=np.uint8, shape=(len(d), *canvas))

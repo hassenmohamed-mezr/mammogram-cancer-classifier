@@ -15,7 +15,10 @@ def test_api(tmp_path):
     ok, png = cv2.imencode(".png", img)
     with TestClient(mammo_api.app) as c:
         h = c.get("/api/health").json()
-        assert h["ok"] and h["roi"] == "otsu_fallback" and "balanced" in h["thresholds"]
+        yolo_ready = ((mammo_api.ROOT / "external" / "kaggle_rsna_breast_cancer").is_dir()
+                      and (mammo_api.ROOT / "external" / "yolox_nano_416_roi_torch.pth").is_file())
+        expected_roi = "yolox" if yolo_ready else "otsu_fallback"
+        assert h["ok"] and h["roi"] == expected_roi and "balanced" in h["thresholds"]
         r = c.post("/api/mammo/analyze", files={"file": ("a.png", png.tobytes(), "image/png")}, data={"decision": "high_sensitivity"})
         assert r.status_code == 200, r.text
         j = r.json()

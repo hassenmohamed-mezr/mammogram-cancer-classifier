@@ -62,8 +62,8 @@ def load_predictor(bundle_path=None, winner_repo=None, yolox_ckpt=None, device=N
         if _STATE["predictor"] is not None and not force:
             return _STATE["predictor"]
         bundle_path = bundle_path or os.environ.get("HIMDAL_BUNDLE") or ROOT / "weights" / "himdal_mammo_bundle.pt"
-        winner_repo = winner_repo or os.environ.get("HIMDAL_WINNER")
-        yolox_ckpt = yolox_ckpt or os.environ.get("HIMDAL_YOLOX")
+        winner_repo = winner_repo or os.environ.get("HIMDAL_WINNER") or ROOT / "external" / "kaggle_rsna_breast_cancer"
+        yolox_ckpt = yolox_ckpt or os.environ.get("HIMDAL_YOLOX") or ROOT / "external" / "yolox_nano_416_roi_torch.pth"
         device = device or os.environ.get("HIMDAL_DEVICE") or None
         decision = _parse_decision(decision if decision is not None else os.environ.get("HIMDAL_DECISION"))
         if not Path(bundle_path).exists():
@@ -71,7 +71,7 @@ def load_predictor(bundle_path=None, winner_repo=None, yolox_ckpt=None, device=N
         use_yolox = bool(winner_repo and yolox_ckpt and Path(winner_repo).exists() and Path(yolox_ckpt).exists())
         if not use_yolox:
             warnings.warn("YOLOX not configured (HIMDAL_WINNER / HIMDAL_YOLOX): using the simple Otsu crop; "
-                          "results will be worse than the validated pipeline.", RuntimeWarning, stacklevel=2)
+                          "results may be worse than the YOLOX evaluation pipeline.", RuntimeWarning, stacklevel=2)
         P = Predictor(bundle_path, winner_repo=winner_repo if use_yolox else None,
                       yolox_ckpt=yolox_ckpt if use_yolox else None, device=device, cam_pad=0)
         P.default_decision = decision if decision is not None else P.bundle["default_decision"]

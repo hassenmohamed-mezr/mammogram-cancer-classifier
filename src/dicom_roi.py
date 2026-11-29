@@ -144,10 +144,15 @@ class WinnerRoi:
         backbone = YOLOPAFPN(0.33, 0.25, in_channels=ch, act="silu", depthwise=True)
         head = YOLOXHead(1, 0.25, in_channels=ch, act="silu", depthwise=True)
         model = YOLOX(backbone, head)
-        try:
-            ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
-        except TypeError:  # older torch
-            ckpt = torch.load(ckpt_path, map_location="cpu")
+        numpy_core = getattr(np, "_core", None)
+        if numpy_core is None:
+            numpy_core = np.core
+        with torch.serialization.safe_globals([
+            (numpy_core.multiarray.scalar, "numpy.core.multiarray.scalar"),
+            np.dtype,
+            type(np.dtype(np.float64)),
+        ]):
+            ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=True)
         state = ckpt["model"] if isinstance(ckpt, dict) and "model" in ckpt else ckpt
         model.load_state_dict(state)
         self.model = model.to(self.device).eval()

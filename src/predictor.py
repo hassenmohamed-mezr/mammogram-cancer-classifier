@@ -83,8 +83,13 @@ class Predictor:
     def __init__(self, bundle_path, winner_repo=None, yolox_ckpt=None, roi=None, device=None,
                  decision=None, cam_rel_thr: float = 0.5, cam_pad: int = 0,
                  display_max_side: int = 1600):
+        self.device = torch.device(device or "cuda")
+        if self.device.type == "cuda" and not torch.cuda.is_available():
+            raise RuntimeError(
+                "CUDA was requested but is unavailable. Install the CUDA-enabled PyTorch build "
+                "and verify the NVIDIA driver, or set HIMDAL_DEVICE=cpu for an intentional CPU run."
+            )
         self.bundle = load_bundle(bundle_path)
-        self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
         self.model = build_model_from_bundle(self.bundle).to(self.device).eval()
         pp = self.bundle["preprocess"]
         self.canvas, self.chest_wall = tuple(pp["canvas"]), pp["chest_wall"]

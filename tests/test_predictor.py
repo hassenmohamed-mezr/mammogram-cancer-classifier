@@ -1,5 +1,6 @@
 import pathlib, sys
 import numpy as np, torch, timm, cv2
+import pytest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from src import gradcam as GC, bundle as B, transforms as T
 from src.predictor import Predictor
@@ -70,6 +71,12 @@ def test_predict_outputs(tmp_path):
     d = r.to_dict(); assert d["image_size"] == [420, 600] and len(d["box_normalized"]) == 4
     P.set_decision("high_sensitivity"); assert P.threshold == 0.2
     assert P.predict(breast(), decision=0.9).threshold == 0.9
+
+
+def test_cuda_is_required_by_default_when_unavailable(monkeypatch, tmp_path):
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    with pytest.raises(RuntimeError, match="CUDA was requested but is unavailable"):
+        Predictor(tmp_path / "unused.pt")
 
 
 def test_mirrored_image_gives_same_probability_and_mirrored_box(tmp_path):

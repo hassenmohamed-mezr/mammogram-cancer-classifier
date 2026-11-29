@@ -24,7 +24,7 @@ FORMAT = 1
 
 def make_bundle(best_pt, calibration: dict, thresholds: dict, out_path, preprocess: dict,
                 metrics: dict | None = None, default_decision: str = "balanced", note: str = "") -> Path:
-    ck = torch.load(best_pt, map_location="cpu", weights_only=False)
+    ck = torch.load(best_pt, map_location="cpu", weights_only=True)
     mcfg = ck["cfg"]["model"] if isinstance(ck.get("cfg"), dict) and "model" in ck["cfg"] else {}
     names = {k: v for k, v in thresholds.items() if isinstance(v, dict) and "threshold" in v}
     if default_decision not in names:
@@ -50,7 +50,7 @@ def make_bundle(best_pt, calibration: dict, thresholds: dict, out_path, preproce
 
 
 def load_bundle(path, map_location="cpu") -> dict:
-    b = torch.load(path, map_location=map_location, weights_only=False)
+    b = torch.load(path, map_location=map_location, weights_only=True)
     if b.get("format") != FORMAT:
         raise ValueError(f"unsupported bundle format {b.get('format')!r} (expected {FORMAT})")
     return b
