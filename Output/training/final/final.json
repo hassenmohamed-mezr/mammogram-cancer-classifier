@@ -1,0 +1,6 @@
+{
+  "chosen": "phase2",
+  "val_auc_w_phase1": 0.7687055893475826,
+  "val_auc_w_phase2": 0.785566655114897,
+  "source_run": "/kaggle/working/runs/20261129-094706_convnext_tiny_phase2"
+}

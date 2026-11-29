@@ -1,0 +1,74 @@
+augment:
+  brightness: 0.12
+  contrast: 0.15
+  gamma:
+  - 0.85
+  - 1.15
+  p: 0.8
+  rotate_deg: 12
+  scale:
+  - 0.88
+  - 1.12
+  shift: 0.06
+data:
+  cache_dir: null
+  drop_flags:
+  - too_dark
+  - mostly_background
+  manifest: null
+  manifest_name: roi_results.csv
+  roi_root: null
+  splits:
+  - train
+  - val
+  - test
+eda:
+  aspect_range:
+  - 0.8
+  - 3.0
+  dark_mean: 0.03
+  grid_per_class: 8
+  max_black_frac: 0.85
+  min_side_px: 256
+  scan_downscale: 8
+  scan_images: null
+  workers: 8
+loader:
+  balance: sampler
+  batch_size: 8
+  eval_batch_size: 16
+  workers: 4
+model:
+  drop_path: 0.25
+  grad_checkpointing: false
+  name: convnext_tiny
+  pretrained: true
+preprocess:
+  cache_workers: 8
+  canvas:
+  - 1024
+  - 640
+  chest_wall: left
+  mean:
+  - 0.485
+  - 0.456
+  - 0.406
+  std:
+  - 0.229
+  - 0.224
+  - 0.225
+seed: 42
+train:
+  accum_steps: 2
+  amp: true
+  epochs: 6
+  grad_clip: 1.0
+  log_every: 50
+  loss_balance: none
+  lr: 2.0e-05
+  min_lr: 1.0e-06
+  out_dir: null
+  patience: 2
+  select_metric: auc_w
+  warmup_epochs: 0
+  weight_decay: 0.1
